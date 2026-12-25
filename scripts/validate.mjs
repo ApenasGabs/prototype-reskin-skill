@@ -6,6 +6,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const REQUIRED = ['name', 'description', 'license', 'compatibility'];
+// Limites do formato agentskills.io.
+const MAX = { name: 64, description: 1024, compatibility: 500 };
 
 export const parseFrontmatter = (content) => {
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -30,9 +32,13 @@ const checkSkill = (root, dir, errors) => {
     return;
   }
   for (const key of REQUIRED) if (!meta[key]) errors.push(`${dir}: campo "${key}" ausente no frontmatter`);
+  // `metadata` é um mapa (valor vazio na linha da chave): basta a chave existir.
+  if (!('metadata' in meta)) errors.push(`${dir}: campo "metadata" ausente no frontmatter`);
+  for (const [key, limit] of Object.entries(MAX)) {
+    if (meta[key] && meta[key].length > limit) errors.push(`${dir}: "${key}" passa de ${limit} caracteres`);
+  }
   if (meta.name && meta.name !== dir) errors.push(`${dir}: "name" (${meta.name}) difere do nome da pasta`);
   if (meta.name && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.name)) errors.push(`${dir}: "name" deve ser kebab-case`);
-  if (meta.description && meta.description.length > 1024) errors.push(`${dir}: "description" passa de 1024 caracteres`);
 };
 
 const checkMarketplace = (root, skills, errors) => {

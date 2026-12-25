@@ -31,12 +31,14 @@ This skill makes a re-skin a **mechanical operation on a copy of the approved fi
 7. **Deliver** with the gate report and side-by-side screenshots; extra ideas go to a separate *Proposals* section.
 
 ```bash
-npx @apenasgabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
+npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
 ```
+
+(Runs straight from GitHub; no npm package is required.)
 
 | Exit | Meaning |
 | :---: | :--- |
-| `0` | Only colors changed (fills, strokes, text color, backgrounds, color variables, paint styles) |
+| `0` | Only colors changed (fills, strokes, text color, backgrounds, color variables, paint styles). The skill delivers only with **0 warnings** (renames are warnings). |
 | `1` | Something else changed (nodes, layout, text, fonts, images, non-color variables…), each finding listed with its node path |
 | `2` | Invalid input |
 
@@ -80,13 +82,40 @@ Run `npm run validate` and `npm test` locally.
 
 Skill para **trocar só as cores** de um design aprovado, sem redesenhar.
 
-Quando se pede a um agente "só troque a paleta", é comum ele recriar a tela a partir do código ou de um print e depois se autoaprovar. Esta skill transforma o re-skin em uma **operação mecânica**: identificar o arquivo base aprovado, **duplicar**, trocar apenas valores de cor (variables, styles de paint e fills/strokes) e só entregar quando o gate determinístico [`agent-standards design-diff`](https://github.com/ApenasGabs/agent-standards) sair com código `0`. Ideias extras (efeitos, toggles, selos) ficam numa seção de *Propostas*, sem serem aplicadas.
+Quando se pede a um agente "só troque a paleta", é comum ele recriar a tela a partir do código ou de um print e depois se autoaprovar. Esta skill transforma o re-skin em uma **operação mecânica**: identificar o arquivo base aprovado, **duplicar**, trocar apenas valores de cor (variables, styles de paint e fills/strokes) e só entregar quando o gate determinístico [`agent-standards design-diff`](https://github.com/ApenasGabs/agent-standards) sair com código `0` e sem avisos. Ideias extras (efeitos, toggles, selos) ficam numa seção de *Propostas*, sem serem aplicadas.
+
+```bash
+npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolorido.figcraft
+```
+
+| Saída | Significado |
+| :---: | :--- |
+| `0` | Só cores mudaram. A skill só entrega com **0 avisos** (renomear camadas gera aviso). |
+| `1` | Algo além de cor mudou; cada achado vem com o caminho do nó. |
+| `2` | Entrada inválida. |
+
+Se o comando falhar sem escrever o `DESIGN_DIFF_REPORT.md`, o gate **não rodou**: o agente para e avisa, sem entregar.
+
+### Instalação
 
 ```bash
 npx skills add ApenasGabs/prototype-reskin-skill
 ```
 
-Gatilhos reconhecidos incluem "trocar a paleta", "trocar as cores", "mudar o tema" e "só a cor".
+Ou como plugin do Claude Code:
+
+```text
+/plugin marketplace add ApenasGabs/prototype-reskin-skill
+/plugin install prototype-reskin@prototype-reskin-skill
+```
+
+### Uso
+
+Peça uma troca de cor num design existente, por exemplo:
+
+> Troque a paleta do protótipo aprovado da Home para azul/safira, mantendo todo o resto.
+
+O agente carrega a `prototype-reskin`, pergunta qual é o arquivo base se não estiver claro, recolore uma cópia e só reporta sucesso com `design-diff` saindo `0`. Gatilhos reconhecidos incluem "trocar a paleta", "trocar as cores", "mudar o tema" e "só a cor".
 
 ## License
 

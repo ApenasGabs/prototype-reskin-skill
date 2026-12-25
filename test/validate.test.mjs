@@ -8,8 +8,8 @@ import { parseFrontmatter, validateRepo } from '../scripts/validate.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-const skillMd = ({ name = 'demo', description = 'Use when demoing.', license = 'MIT', compatibility = 'Node.js >=18' } = {}) =>
-  ['---', `name: ${name}`, `description: "${description}"`, `license: ${license}`, `compatibility: "${compatibility}"`, '---', '', '# Demo', ''].join('\n');
+const skillMd = ({ name = 'demo', description = 'Use when demoing.', license = 'MIT', compatibility = 'Node.js >=18', metadata = true } = {}) =>
+  ['---', `name: ${name}`, `description: "${description}"`, `license: ${license}`, `compatibility: "${compatibility}"`, ...(metadata ? ['metadata:', '  author: x'] : []), '---', '', '# Demo', ''].join('\n');
 
 const fixture = (files) => {
   const root = mkdtempSync(join(tmpdir(), 'skill-validate-'));
@@ -74,4 +74,15 @@ test('marketplace ausente, inválido, com source quebrado ou sem a skill é acus
 
 test('repositório sem skills é acusado', () => {
   withFixture({ '.claude-plugin/marketplace.json': marketplace([]) }, ({ errors }) => assert.ok(errors.some((e) => /nenhuma skill/.test(e))));
+});
+
+test('metadata ausente e name/compatibility longos demais são acusados', () => {
+  withFixture({ 'skills/demo/SKILL.md': skillMd({ metadata: false, compatibility: 'c'.repeat(501) }), '.claude-plugin/marketplace.json': marketplace([{ name: 'demo', source: './skills/demo' }]) }, ({ errors }) => {
+    assert.ok(errors.some((e) => /"metadata" ausente/.test(e)));
+    assert.ok(errors.some((e) => /"compatibility" passa de 500/.test(e)));
+  });
+  const long = 'a'.repeat(65);
+  withFixture({ [`skills/${long}/SKILL.md`]: skillMd({ name: long }), '.claude-plugin/marketplace.json': marketplace([{ name: long, source: `./skills/${long}` }]) }, ({ errors }) => {
+    assert.ok(errors.some((e) => /"name" passa de 64/.test(e)));
+  });
 });

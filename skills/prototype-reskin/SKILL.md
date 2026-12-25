@@ -2,7 +2,7 @@
 name: prototype-reskin
 description: "Recolor an existing, approved design without redesigning it. Use when asked to change only the color palette, colors, theme, brand colors, or light/dark variant of an existing prototype, mockup, or design file (FigCraft, Figma, Penpot) — including requests in Portuguese such as 'trocar a paleta', 'trocar as cores', 'mudar o tema', 'só a cor'. Duplicates the approved base file, changes color values only, and proves it with the deterministic agent-standards design-diff gate. Do not use for redesigns, new screens, or layout changes."
 license: MIT
-compatibility: "Requires a design tool that can duplicate and export the base file (FigCraft MCP recommended) and Node.js >=18 to run npx @apenasgabs/agent-standards design-diff."
+compatibility: "Requires a design tool that can duplicate and export the base file (FigCraft MCP recommended) and Node.js >=18 with network access to run npx -y github:ApenasGabs/agent-standards design-diff."
 metadata:
   author: ApenasGabs
   version: "0.1.0"
@@ -19,7 +19,7 @@ If you catch yourself writing HTML, taking browser screenshots, creating frames,
 1. **Start from the approved base file.** Never reconstruct the design from application code, screenshots, or memory. Code may implement a different version than the approved design.
 2. **Duplicate, then edit the copy.** Node ids must survive, so the result can be compared with the base.
 3. **Only color changes.** Fills, strokes, text color, page background, color variables, paint styles. Nothing else.
-4. **The gate decides, not you.** Delivery requires `agent-standards design-diff` exit `0`. Your own visual impression is not evidence.
+4. **The gate decides, not you.** Delivery requires `agent-standards design-diff` exit `0` **with zero warnings**. Your own visual impression is not evidence, and a gate that did not run is not a pass.
 5. **Extra ideas are proposals.** New effects, toggles, badges, or layout tweaks go into a separate "Proposals" section for the user to approve. They are never applied in the re-skin.
 
 ## Workflow
@@ -50,7 +50,7 @@ Quote the user's original sentence at the top of your plan. If the mode is uncle
 
 - Build a token table: role → old value → new value, for **each mode** (Light and Dark).
 - Check contrast: text ≥ 4.5:1, large text and UI controls ≥ 3:1, in every mode.
-- Present the palette **visually**, applied to the duplicated screens (not a list of hex codes).
+- If you want to show swatches before applying them, put the swatch board in a **separate file**. Never add boards, frames, or notes inside the copy: the gate blocks any added node.
 
 ### 5. Apply color only
 
@@ -60,23 +60,30 @@ Apply in this order, so most changes flow through tokens:
 2. Paint styles.
 3. Remaining hardcoded fills/strokes and text colors on nodes, changing only the color fields.
 
-**Do not touch:** text content, sample data, fonts, font sizes and weights, positions, sizes, layout, gaps, padding, radii, stroke weights, effects (shadows, blur, transparency), images, icons, vectors, node or page names, page order, frames, viewport sizes.
+The alpha inside a fill or stroke color is part of the palette and may change.
+
+**Do not touch:** text content, sample data, fonts, font sizes and weights, positions, sizes, layout, gaps, padding, radii, stroke weights, layer opacity, effects (shadows, blur, glass), images (including hiding them), icons, vectors, node or page names, page order, frames, viewport sizes.
 
 ### 6. Run the gate
 
 Export the base and the copy locally, then run:
 
 ```bash
-npx @apenasgabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
+npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
 ```
+
+(If `agent-standards` is already installed or checked out locally, `agent-standards design-diff …` or `node <checkout>/bin/agent-standards.mjs design-diff …` is the same command.)
 
 | Exit | Meaning | Action |
 | :---: | :--- | :--- |
-| `0` | Only colors changed | Deliver. Attach `DESIGN_DIFF_REPORT.md`. |
+| `0`, 0 warnings | Only colors changed | Deliver. Attach `DESIGN_DIFF_REPORT.md`. |
+| `0` with warnings | Colors changed, but nodes or variables were renamed | Revert the renames and run again. |
 | `1` | Something other than color changed | Revert **every** listed non-color change in the copy and run again. Never explain findings away. |
-| `2` | Invalid input | Fix the exported files (wrong path, not a `.figcraft`, not a copy of the base). |
+| `2` | Invalid input | Fix the inputs: wrong path, unreadable file, not a `.figcraft`/`document.json`. |
 
-A "screen rebuilt from scratch" warning means the copy is not a duplicate of the base: start again from step 3.
+**The gate did not run** if the command fails before printing a result line, or if no `DESIGN_DIFF_REPORT.md` was written (for example `npx` could not download the package). That is **not** exit `1` and **not** a pass: stop, report the error to the user, and do not deliver.
+
+A "screen rebuilt from scratch" warning in the report (exit `1`, most of the base nodes missing) means the copy is not a duplicate of the base: start again from step 3.
 
 The gate reads FigCraft files (`.figcraft` or `document.json`). For other tools, apply the same procedure, but do not claim structural equality without an equivalent export-based comparison.
 
@@ -90,7 +97,7 @@ Report, in this order:
 4. Side-by-side screenshots of the **same frames** from base and copy, rendered by the design tool, in Light and Dark.
 5. Proposals (optional): ideas that are not part of the re-skin, waiting for approval.
 
-Allowed claim: "Only colors changed — `design-diff` exit 0 (N color changes)."
+Allowed claim: "Only colors changed — `design-diff` exit 0, 0 warnings (N color changes)."
 Forbidden claim: "Kept 100% of the original structure" without a gate run on the delivered file.
 
 ## Anti-Patterns (seen in real deliveries)
