@@ -2,7 +2,7 @@
 name: prototype-reskin
 description: "Recolor an existing, approved design without redesigning it. Use when asked to change only the color palette, colors, theme, brand colors, or light/dark variant of an existing prototype, mockup, or design file (FigCraft, Figma, Penpot) — including requests in Portuguese such as 'trocar a paleta', 'trocar as cores', 'mudar o tema', 'só a cor'. Duplicates the approved base file, changes color values only, and proves it with the deterministic agent-standards design-diff gate. Do not use for redesigns, new screens, or layout changes."
 license: MIT
-compatibility: "Requires a design tool that can duplicate and export the base file (FigCraft MCP recommended) and Node.js >=18 with network access to run npx -y github:ApenasGabs/agent-standards design-diff."
+compatibility: "Requires a design tool that can duplicate and export the base file (FigCraft MCP recommended) and Node.js >=18 with network access to run npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff."
 metadata:
   author: ApenasGabs
   version: "0.1.0"
@@ -69,10 +69,14 @@ The alpha inside a fill or stroke color is part of the palette and may change.
 Export the base and the copy locally, then run:
 
 ```bash
-npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
+npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff --base base.figcraft --head recolored.figcraft
 ```
 
 (If `agent-standards` is already installed or checked out locally, `agent-standards design-diff …` or `node <checkout>/bin/agent-standards.mjs design-diff …` is the same command.)
+
+The version is pinned (`#v1.3.0`) so the gate cannot change under you; use a newer tag only when this skill is updated to it.
+
+Always write the report to a **fresh path** (for example `--output /tmp/design-diff-<timestamp>.md`) and check that its **Base** and **Head** lines name the files you just compared. A report left over from an earlier run is not evidence.
 
 | Exit | Meaning | Action |
 | :---: | :--- | :--- |

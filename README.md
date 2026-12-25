@@ -31,7 +31,7 @@ This skill makes a re-skin a **mechanical operation on a copy of the approved fi
 7. **Deliver** with the gate report and side-by-side screenshots; extra ideas go to a separate *Proposals* section.
 
 ```bash
-npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
+npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff --base base.figcraft --head recolored.figcraft
 ```
 
 (Runs straight from GitHub; no npm package is required.)
@@ -85,7 +85,7 @@ Skill para **trocar só as cores** de um design aprovado, sem redesenhar.
 Quando se pede a um agente "só troque a paleta", é comum ele recriar a tela a partir do código ou de um print e depois se autoaprovar. Esta skill transforma o re-skin em uma **operação mecânica**: identificar o arquivo base aprovado, **duplicar**, trocar apenas valores de cor (variables, styles de paint e fills/strokes) e só entregar quando o gate determinístico [`agent-standards design-diff`](https://github.com/ApenasGabs/agent-standards) sair com código `0` e sem avisos. Ideias extras (efeitos, toggles, selos) ficam numa seção de *Propostas*, sem serem aplicadas.
 
 ```bash
-npx -y github:ApenasGabs/agent-standards design-diff --base base.figcraft --head recolorido.figcraft
+npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff --base base.figcraft --head recolorido.figcraft
 ```
 
 | Saída | Significado |
