@@ -1,0 +1,20 @@
+name: Validate
+
+on:
+  push:
+    branches: [main, feat/*, fix/*]
+  pull_request:
+    branches: [main]
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate skills and marketplace
+        run: node scripts/validate.mjs
+      - name: Unit tests
+        run: npm test

@@ -1,0 +1,15 @@
+{
+  "name": "prototype-reskin-skill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent skill: recolor an approved design without redesigning it, proven by the agent-standards design-diff gate.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
