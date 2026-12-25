@@ -1,3 +1,92 @@
-# prototype-reskin-skill
+# 🎨 prototype-reskin-skill
 
-Agent skill for recoloring an approved design without redesigning it.
+> Recolor an approved design without redesigning it — and prove it.
+
+An [`agentskills.io`](https://agentskills.io)-compatible skill for Claude Code, Cursor, Codex, Antigravity and other coding agents.
+
+[Português](#-português)
+
+---
+
+## The problem
+
+Ask an AI agent to *"just change the color palette"* of an approved prototype and you often get a redesign:
+
+- the screen is rebuilt from the application code or from memory, so everything the agent did not write down gets reinvented (new cards, moved CTAs, different typography, another viewport);
+- or an HTML page is rendered in a browser and its screenshot is pasted into the design file, leaving a single image layer;
+- then the agent looks at its own result and reports that it kept "100% of the original structure".
+
+The failure is in the process, not in the model: recoloring is treated as a creative task, and nobody checks the result objectively.
+
+## The fix: a mechanical procedure + a deterministic gate
+
+This skill makes a re-skin a **mechanical operation on a copy of the approved file**:
+
+1. **Classify** the request (re-skin vs. evolution vs. redesign) and quote the user's words.
+2. **Identify the approved base file** — never rebuild it from code or screenshots.
+3. **Duplicate** it, so node ids survive.
+4. **Map the palette** per mode (Light/Dark) and check WCAG contrast.
+5. **Apply color only**: color variables → paint styles → remaining fills/strokes.
+6. **Run the gate**: [`agent-standards design-diff`](https://github.com/ApenasGabs/agent-standards) compares base and copy and exits `0` only if nothing but color changed.
+7. **Deliver** with the gate report and side-by-side screenshots; extra ideas go to a separate *Proposals* section.
+
+```bash
+npx @apenasgabs/agent-standards design-diff --base base.figcraft --head recolored.figcraft
+```
+
+| Exit | Meaning |
+| :---: | :--- |
+| `0` | Only colors changed (fills, strokes, text color, backgrounds, color variables, paint styles) |
+| `1` | Something else changed (nodes, layout, text, fonts, images, non-color variables…), each finding listed with its node path |
+| `2` | Invalid input |
+
+## Install
+
+```bash
+npx skills add ApenasGabs/prototype-reskin-skill
+```
+
+Or as a Claude Code plugin:
+
+```text
+/plugin marketplace add ApenasGabs/prototype-reskin-skill
+/plugin install prototype-reskin@prototype-reskin-skill
+```
+
+## Usage
+
+Just ask for a color change on an existing design, for example:
+
+> Change the palette of the approved Home prototype to blue/sapphire, keeping everything else.
+
+The agent loads `prototype-reskin`, asks for the base file if it is not clear, recolors a duplicate and only reports success with `design-diff` exit `0`.
+
+The gate currently reads FigCraft files (`.figcraft` or `document.json`). The procedure applies to any design tool; without an equivalent export-based comparison, the skill forbids claiming structural equality.
+
+## Repository layout
+
+```text
+skills/prototype-reskin/SKILL.md   # the skill
+.claude-plugin/marketplace.json    # Claude Code plugin marketplace
+scripts/validate.mjs               # frontmatter + marketplace validation (CI)
+```
+
+Run `node scripts/validate.mjs` to validate locally.
+
+---
+
+## 🇧🇷 Português
+
+Skill para **trocar só as cores** de um design aprovado, sem redesenhar.
+
+Quando se pede a um agente "só troque a paleta", é comum ele recriar a tela a partir do código ou de um print e depois se autoaprovar. Esta skill transforma o re-skin em uma **operação mecânica**: identificar o arquivo base aprovado, **duplicar**, trocar apenas valores de cor (variables, styles de paint e fills/strokes) e só entregar quando o gate determinístico [`agent-standards design-diff`](https://github.com/ApenasGabs/agent-standards) sair com código `0`. Ideias extras (efeitos, toggles, selos) ficam numa seção de *Propostas*, sem serem aplicadas.
+
+```bash
+npx skills add ApenasGabs/prototype-reskin-skill
+```
+
+Gatilhos reconhecidos incluem "trocar a paleta", "trocar as cores", "mudar o tema" e "só a cor".
+
+## License
+
+[MIT](./LICENSE)

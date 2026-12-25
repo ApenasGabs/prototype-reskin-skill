@@ -1,0 +1,23 @@
+{
+  "name": "prototype-reskin-skill",
+  "owner": {
+    "name": "Gabriel Rodrigues (@ApenasGabs)",
+    "url": "https://github.com/ApenasGabs"
+  },
+  "metadata": {
+    "description": "Recolor an approved design (palette or theme swap) without redesigning it, proven by the deterministic agent-standards design-diff gate.",
+    "version": "0.1.0",
+    "homepage": "https://github.com/ApenasGabs/prototype-reskin-skill",
+    "repository": "https://github.com/ApenasGabs/prototype-reskin-skill",
+    "license": "MIT"
+  },
+  "plugins": [
+    {
+      "name": "prototype-reskin",
+      "description": "Change only the colors of an existing prototype: duplicate the approved file, recolor tokens and paints, and deliver only when design-diff exits 0.",
+      "source": "./skills/prototype-reskin",
+      "category": "ux-ui",
+      "tags": ["design", "reskin", "palette", "theme", "figcraft", "design-diff", "agent-skills"]
+    }
+  ]
+}
