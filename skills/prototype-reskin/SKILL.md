@@ -69,7 +69,7 @@ The alpha inside a fill or stroke color is part of the palette and may change.
 Export the base and the copy locally, then run:
 
 ```bash
-npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff --base base.figcraft --head recolored.figcraft
+npx -y github:ApenasGabs/agent-standards#v1.3.0 design-diff --base base.figcraft --head recolored.figcraft --output /tmp/design-diff-<timestamp>.md
 ```
 
 (If `agent-standards` is already installed or checked out locally, `agent-standards design-diff …` or `node <checkout>/bin/agent-standards.mjs design-diff …` is the same command.)
@@ -80,12 +80,12 @@ Always write the report to a **fresh path** (for example `--output /tmp/design-d
 
 | Exit | Meaning | Action |
 | :---: | :--- | :--- |
-| `0`, 0 warnings | Only colors changed | Deliver. Attach `DESIGN_DIFF_REPORT.md`. |
+| `0`, 0 warnings | Only colors changed | Deliver. Attach the report (the `--output` file). |
 | `0` with warnings | Colors changed, but nodes or variables were renamed | Revert the renames and run again. |
 | `1` | Something other than color changed | Revert **every** listed non-color change in the copy and run again. Never explain findings away. |
 | `2` | Invalid input | Fix the inputs: wrong path, unreadable file, not a `.figcraft`/`document.json`. |
 
-**The gate did not run** if the command fails before printing a result line, or if no `DESIGN_DIFF_REPORT.md` was written (for example `npx` could not download the package). That is **not** exit `1` and **not** a pass: stop, report the error to the user, and do not deliver.
+**The gate did not run** if the command fails before printing a result line, or if the `--output` file was not written (for example `npx` could not download the package). That is **not** exit `1` and **not** a pass: stop, report the error to the user, and do not deliver.
 
 A "screen rebuilt from scratch" warning in the report (exit `1`, most of the base nodes missing) means the copy is not a duplicate of the base: start again from step 3.
 
