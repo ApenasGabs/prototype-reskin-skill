@@ -69,9 +69,10 @@ The gate currently reads FigCraft files (`.figcraft` or `document.json`). The pr
 skills/prototype-reskin/SKILL.md   # the skill
 .claude-plugin/marketplace.json    # Claude Code plugin marketplace
 scripts/validate.mjs               # frontmatter + marketplace validation (CI)
+test/validate.test.mjs             # tests for the validator
 ```
 
-Run `node scripts/validate.mjs` to validate locally.
+Run `npm run validate` and `npm test` locally.
 
 ---
 

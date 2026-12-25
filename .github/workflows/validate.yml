@@ -16,3 +16,5 @@ jobs:
           node-version: 20
       - name: Validate skills and marketplace
         run: node scripts/validate.mjs
+      - name: Unit tests
+        run: npm test
